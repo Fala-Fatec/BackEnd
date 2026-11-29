@@ -2,9 +2,9 @@ name: CI/CD BackEnd Fala-Fatec
 
 on:
   pull_request:
-    branches: [ principal ]
+    branches: [ main ]
   push:
-    branches: [ principal ]
+    branches: [ main ]
 
 env:
   PYTHON_VERSION: "3.11"
