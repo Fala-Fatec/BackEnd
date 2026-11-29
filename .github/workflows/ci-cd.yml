@@ -1,0 +1,59 @@
+name: CI/CD BackEnd Fala-Fatec
+
+on:
+  pull_request:
+    branches: [ principal ]
+  push:
+    branches: [ principal ]
+
+env:
+  PYTHON_VERSION: "3.11"
+  IMAGE_NAME: "fala-fatec-backend"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar ambiente Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+
+      - name: Executar testes automatizados
+        run: pytest -v tests/tests_app.py
+
+      - name: Construir imagem Docker da aplicacao
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+
+      - name: Armazenar artefato de build
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-manifest-${{ github.run_number }}-${{ github.sha }}
+          path: |
+            Dockerfile
+            docker-compose.yaml
+            requirements.txt
+
+  cd:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/principal'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar entrega continua da versao
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          echo "Entrega Continua: build validado para commit ${{ github.sha }} na branch principal."
+          # Aqui voce pode adicionar docker login / docker push usando secrets se for publicar em registry
