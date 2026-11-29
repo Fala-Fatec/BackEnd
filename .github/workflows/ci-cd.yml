@@ -29,7 +29,7 @@ jobs:
           pip install pytest
 
       - name: Executar testes automatizados
-        run: pytest -v tests/tests_app.py
+        run: pytest -v test/tests_app.py
 
       - name: Construir imagem Docker da aplicacao
         run: docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
